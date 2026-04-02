@@ -2,8 +2,6 @@
 
 一个基于 `stdio` 的轻量级 MCP Server，用于通过 NCBI E-utilities 检索 PubMed。
 
-这个开源版本已经去掉了机器相关的绝对路径，也不会包含任何认证信息。
-
 ## 功能
 
 - `search_pubmed`
