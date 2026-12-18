@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 auth.json
 *.log
+
+.env*
+*.pem
+*.key
+.DS_Store

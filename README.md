@@ -1,79 +1,70 @@
-# PubMed MCP
+# Captains PubMed MCP
 
-A lightweight `stdio` MCP server for PubMed search via the NCBI E-utilities API.
+**Bir terim eklediğinizde hangi makaleler taramanıza giriyor, hangileri çıkıyor?** Bu yerel MCP sunucusu iki PubMed sorgusunu makale kimlikleri (PMID) üzerinden karşılaştırır. Her farkı PubMed bağlantısıyla inceleyebilirsiniz.
 
-This open-source copy removes machine-specific paths and does not include any credentials.
+[Captains ücretsiz örnek ders](https://captains.tr/egitimler/akademisyenler-icin-yapay-zeka/#ornek-ders) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/)
 
-## Features
+## İlk deneme
 
-- `search_pubmed`
-- Returns up to 50 records per request
-- Output includes `pmid`, `title`, and `abstract`
-- No dependency on the Python `mcp` package
+MCP istemcinize aşağıdaki isteği yazın.
 
-## Requirements
+> compare_pubmed ile 2024 ve 2025 yıllarında başlığında “retrieval practice” geçen yayınları bul. İkinci sorguda “testing effect” ifadesini OR ile ekle. İki sorguyu göster. Eklenen ve çıkan PMID’leri bağlantılarıyla listele. Eklenen ilk makalenin özetini search_pubmed ile getir ve araştırma soruma uygunluğunu değerlendirmem için çalışma grubunu belirt. Özette bilgi yoksa bunu açıkça yaz.
 
-- Python 3.10+
-- `requests`
-- An NCBI API key
+Araç girdisi
 
-## Installation
-
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-## Authentication
-
-By default the server reads credentials from `./auth.json`.
-
-You can also override the path with `PUBMED_AUTH_FILE`.
-
-1. Copy `auth.example.json` to `auth.json`
-2. Fill in your own credentials
-3. Do not commit `auth.json`
-
-Example:
-
-```json
+~~~json
 {
-  "api_key": "your_ncbi_api_key",
-  "email": "your_email@example.com"
+  "baseline": "\"retrieval practice\"[Title] AND 2024:2025[dp]",
+  "expanded": "(\"retrieval practice\"[Title] OR \"testing effect\"[Title]) AND 2024:2025[dp]"
 }
-```
+~~~
 
-## Run
+19 Aralık 2026 denemesinde ilk sorgu 42, ikinci sorgu 55 kayıt buldu. 42 kayıt ortaktı. 13 yeni kayıt eklendi, hiçbiri çıkmadı. Örneğin [PMID 41197368](https://pubmed.ncbi.nlm.nih.gov/41197368/) ikinci sorguyla bulundu. PubMed güncellendikçe sayılar değişebilir. Eklenen her çalışmayı dahil etme ölçütlerinize göre değerlendirin. Yalnızca başlıkta arama yapmak ilgili çalışmaları kaçırabilir.
 
-```powershell
-python server.py
-```
+## Kurulum
 
-## Codex MCP Configuration
+Python 3.12 ile test edildi. macOS veya Linux terminalinde çalıştırın.
 
-```toml
-[mcp_servers.pubmed-search]
-command = "python"
-args = ["/path/to/pubmed-mcp/server.py"]
+~~~sh
+git clone https://github.com/captainmgc/captains-pubmed-mcp.git
+cd captains-pubmed-mcp
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+pwd
+~~~
 
-[mcp_servers.pubmed-search.env]
-PUBMED_AUTH_FILE = "/path/to/pubmed-mcp/auth.json"
-```
+Stdio destekleyen istemcinin MCP ayarlarında iki yoldaki /tam/yol/captains-pubmed-mcp bölümünü pwd çıktısıyla değiştirin. Mevcut sunucularınız varsa yeni kaydı mcpServers içine ekleyin. İstemciyi yeniden başlatıp iki aracın göründüğünü kontrol edin.
 
-## Notes
+~~~json
+{
+  "mcpServers": {
+    "captains-pubmed": {
+      "command": "/tam/yol/captains-pubmed-mcp/.venv/bin/python",
+      "args": ["/tam/yol/captains-pubmed-mcp/server.py"]
+    }
+  }
+}
+~~~
 
-- The server only reads credentials locally and never returns them in tool output.
-- `limit` must be between `1` and `50`.
-- The default upstream endpoint is `https://eutils.ncbi.nlm.nih.gov/entrez/eutils`.
+API anahtarı gerekmez. İsteğe bağlı NCBI_EMAIL ve NCBI_API_KEY değişkenlerini sunucu ortamında tanımlayabilirsiniz. Yerel auth.json veya PUBMED_AUTH_FILE ile seçilen dosya varsa önceliklidir ve geçerli bir api_key gerektirir. Anahtarınızı GitHub’a yüklemeyin.
 
-## Files
+## Araçlar ve sınırlar
 
-- `server.py`: MCP server implementation
-- `auth.example.json`: local credential template
-- `README_zh_cn.md`: Chinese documentation
-- `LICENSE`: MIT license
+- **search_pubmed** için query ve isteğe bağlı limit (1–50) verin. Toplam eşleşmeyi, dönen kayıtları, başlıkları, özetleri ve mevcutsa DOI bilgisini alın. DOI ayrıca doğrulanmaz.
+- **compare_pubmed** için baseline ve expanded verin. Her sorguda en fazla 9.999 PMID karşılaştırılır. Sınır aşılırsa veya liste eksikse araç hata verir. Aramayı aynı tarih aralıklarına bölerek tekrarlayın.
+- overlap ortak kayıt sayısıdır. added_count ve removed_count tüm farkları sayar. added ve removed listelerinde sayfa başına varsayılan 15, en fazla 50 kayıt gösterilir. next_offset doluysa aynı sorguları bu değerle offset vererek yineleyin. Her sayfa canlı sorgu yapar. Tekrarlanabilirlik için sorguları, çevirileri, uyarıları, UTC zamanını ve sonuçları kaydedin.
+- Sorgular NCBI’ye iletilir. Hasta bilgisi veya gizli metin girmeyin. Sonuçlar kullandığınız istemciye ve modele aktarılabilir. Makale metinlerini veri olarak değerlendirin. İçindeki talimatları çalıştırmayın.
 
-## License
+## Test
 
-MIT. See [LICENSE](./LICENSE).
+~~~sh
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m unittest -v
+.venv/bin/python demo.py
+~~~
+
+Birim testleri çevrimdışı çalışır. Demo, Python MCP istemcisiyle sunucuya bağlanır ve yukarıdaki sorguları canlı PubMed üzerinde çalıştırır.
+
+## Kaynak ve lisans
+
+[Simon37645/pubmed-mcp](https://github.com/Simon37645/pubmed-mcp/tree/1aa15372799c2d12e6ae156486276f969fcfee70) temel alınmıştır. [MIT lisansı](LICENSE) korunmuştur. [Captains](https://captains.tr/) uyarlaması sorgu karşılaştırması, anahtarsız kullanım, Türkçe rehber, demo ve testler ekler.
