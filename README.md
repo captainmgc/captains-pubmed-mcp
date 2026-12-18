@@ -1,3 +1,5 @@
+<p align="center"><a href="https://captains.tr/"><img src="captains.png" alt="Captains" width="112"></a></p>
+
 # Captains PubMed MCP
 
 **Bir terim eklediğinizde hangi makaleler taramanıza giriyor, hangileri çıkıyor?** Bu yerel MCP sunucusu iki PubMed sorgusunu makale kimlikleri (PMID) üzerinden karşılaştırır. Her farkı PubMed bağlantısıyla inceleyebilirsiniz.
