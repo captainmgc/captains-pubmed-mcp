@@ -70,3 +70,15 @@ Birim testleri çevrimdışı çalışır. Demo, Python MCP istemcisiyle sunucuy
 ## Kaynak ve lisans
 
 [Simon37645/pubmed-mcp](https://github.com/Simon37645/pubmed-mcp/tree/1aa15372799c2d12e6ae156486276f969fcfee70) temel alınmıştır. [MIT lisansı](LICENSE) korunmuştur. [Captains](https://captains.tr/) uyarlaması sorgu karşılaştırması, anahtarsız kullanım, Türkçe rehber, demo ve testler ekler.
+
+## Academic Writing Skills bağlantısı (1.1.0)
+
+[Academic Writing Skills](https://github.com/WenyuChiou/academic-writing-skills/tree/b2252a859affb15ffb4bf3a86b6e077a2ebb82ef/skills/academic-writing-skills) projesinin MIT lisanslı üç atıf denetim betiği vendor/academic-writing-skills altında bu sürüme dahildir. Demo için requirements-dev.txt bağımlılıkları gerekir.
+
+audit_pubmed_citations aracına Markdown metnini markdown alanında verin. Gizli taslaklarda lookup=false kullanın. Varsayılan çevrimiçi modda kaynakçadaki açık PMID numaraları NCBI üzerinden sorgulanır. Her kaynağı Kaynakça veya References başlığı altında ayrı satıra, DOI ve PMID ile yazın. Sınır 120.000 karakter ve 50 PMID girdisidir.
+
+    .venv/bin/python demo_writing.py
+    .venv/bin/python demo_writing.py --online
+    .venv/bin/python demo_writing.py ornek.md --online
+
+İlk komut hazır örneği çevrimdışı işler. İkinci komut hazır örneği PubMed ile karşılaştırır. Son komut kendi Markdown belgenizi inceler. citation_audit yerel atıf tutarlılığını, records ise PMID ve DOI denetimini gösterir. PASS görüldüğünde bile doi_check alanına ayrıca bakın. claims_verified her zaman false döner. İddia ile bulguların uyumunu tam metinden kontrol edin.

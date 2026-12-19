@@ -16,7 +16,7 @@ import requests
 
 
 SERVER_NAME = "captains-pubmed-mcp"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.1.0"
 SUPPORTED_PROTOCOL_VERSIONS = (
     "2025-11-25",
     "2025-06-18",
@@ -355,6 +355,22 @@ class PubMedMCPServer:
                 "required": ["baseline", "expanded"], "additionalProperties": False,
             }, handler=self.client.compare,
         ))
+
+        self._register(ToolDefinition(
+            name="audit_pubmed_citations",
+            description="Academic Writing Skills local citation check. With lookup=true (default), only explicit PMIDs in References/Kaynakça are sent to PubMed. Does not verify claims.",
+            input_schema={"type":"object","additionalProperties":False,"required":["markdown"],
+                          "properties":{"markdown":{"type":"string","minLength":1,"maxLength":120000},
+                                        "lookup":{"type":"boolean","default":True}}},
+            handler=self._audit_citations,
+        ))
+
+    def _audit_citations(self, args):
+        from writing import reconcile
+        try:
+            return reconcile(self.client,args)
+        except ValueError as exc:
+            raise MCPError(str(exc)) from exc
 
     def _tool_search_pubmed(self, args: dict[str, Any]) -> dict[str, Any]:
         query = require_string(args.get("query"), "query")
